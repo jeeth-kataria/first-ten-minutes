@@ -177,19 +177,95 @@ def diagnose(
 @app.command()
 def fix(
     target: Path = typer.Argument(..., help="Path to a target YAML file"),
+    fixed_cmd: str = typer.Option(
+        ..., "--fixed-cmd", help="The corrected command string",
+    ),
+    description: str = typer.Option(
+        "Fix from CLI", "--description", help="What the fix does",
+    ),
 ) -> None:
-    """Draft a fix, apply it, and rerun."""
-    typer.echo("Not implemented yet — use fix.build_fix() from Python.")
-    raise typer.Exit(code=1)
+    """Draft a fix, apply it, and rerun with proof."""
+    from ftm.diagnose import extract_commands
+    from ftm.fix import build_fix
+    from ftm.models import Cause
+
+    t = Target.from_yaml(target)
+
+    # Extract original commands from snapshot
+    snap_dir = Path("snapshots") / t.name
+    snap_files = sorted(snap_dir.glob("*.json")) if snap_dir.exists() else []
+    if snap_files:
+        from ftm.snapshot import load_snapshot
+
+        snap = load_snapshot(snap_files[-1])
+        docs_md = "\n\n".join(p.markdown for p in snap.pages)
+    else:
+        typer.echo(
+            "No snapshot found. Run `ftm snapshot` first.", err=True,
+        )
+        raise typer.Exit(code=1)
+
+    original_cmds = extract_commands(docs_md)
+    if not original_cmds:
+        typer.echo("No commands found in docs.", err=True)
+        raise typer.Exit(code=1)
+
+    fixed_cmds = [fixed_cmd]
+    typer.echo("Running proof: 3x original, 3x fixed...")
+
+    result = build_fix(
+        target_name=t.name,
+        cause=Cause.docs,
+        description=description,
+        patch=f"- {'; '.join(original_cmds)}\n+ {fixed_cmd}",
+        original_commands=original_cmds,
+        fixed_commands=fixed_cmds,
+        check_script=t.check,
+        image=t.image,
+    )
+
+    typer.echo(
+        f"Original: {result.original_pass_count}/3, "
+        f"Fixed: {result.fixed_pass_count}/3"
+    )
+    typer.echo(f"Verdict: {result.verdict.value}")
 
 
 @app.command()
 def label(
     target: Path = typer.Argument(..., help="Path to a target YAML file"),
+    run_id: str = typer.Option(
+        ..., "--run-id", help="Run ID to label",
+    ),
+    cause: str = typer.Option(
+        ..., "--cause",
+        help="Cause: docs, product, environment, agent, unclear",
+    ),
+    reason: str = typer.Option(
+        "", "--reason", help="One-line reason",
+    ),
 ) -> None:
     """Label a failure by hand."""
-    typer.echo("Not implemented yet — use label.save_label() from Python.")
-    raise typer.Exit(code=1)
+    from ftm.label import save_label
+    from ftm.models import Cause, Label
+
+    t = Target.from_yaml(target)
+
+    try:
+        c = Cause(cause)
+    except ValueError:
+        valid = ", ".join(e.value for e in Cause)
+        typer.echo(f"Invalid cause '{cause}'. Use: {valid}", err=True)
+        raise typer.Exit(code=1)
+
+    lb = Label(
+        target=t.name,
+        run_id=run_id,
+        human_cause=c,
+        reason=reason,
+    )
+    path = save_label(lb, ".")
+    typer.echo(f"Label saved: {path}")
 
 
 @app.command()
