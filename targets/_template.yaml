@@ -1,0 +1,32 @@
+# Copy to targets/<name>.yaml. One startup, one goal.
+name: example-tool
+company: Example Inc
+backer: YC            # YC, a16z or other
+repo: https://github.com/example/example-tool
+docs_start: https://docs.example.com/quickstart
+docs_allowed:         # only these prefixes are saved and shown to the agent
+  - https://docs.example.com/
+
+# Say what to achieve, never how. Do not hint at known problems.
+goal: >
+  Following the documentation, install Example Tool and use it to
+  process a text file containing "hello". Save the result to /work/out.json.
+
+image: python:3.12-slim
+alt_images:           # used by the environment swap experiment
+  - python:3.11-slim
+  - python:3.12
+
+# Names only. Values live in .env and are redacted from traces.
+product_env: []       # for example [EXAMPLE_API_KEY]
+
+# Hidden from the agent. Exit code 0 means success.
+# Test the result, not the method, and avoid needing one exact filename
+# unless the goal states it.
+check: |
+  python -c "import json; assert json.load(open('/work/out.json'))"
+
+# Publishing gate
+publish: false
+notified_on: null     # date you told the company privately, YYYY-MM-DD
+notes: ""

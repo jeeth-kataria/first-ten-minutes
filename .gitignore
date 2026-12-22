@@ -1,0 +1,15 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Private until the company has been told
+runs/
+snapshots/
+site/
+outreach/*
+!outreach/EMAIL_TEMPLATE.md
+targets/*
+!targets/_template.yaml
