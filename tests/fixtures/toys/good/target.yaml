@@ -1,0 +1,11 @@
+name: toy-good
+company: Toy Inc
+repo: https://github.com/example/toy
+docs_start: docs.md
+docs_allowed:
+  - docs.md
+goal: >
+  Following the documentation, create a greeting in /work/out.txt.
+image: python:3.12-slim
+check: |
+  grep -q "hello" /work/out.txt

@@ -1,0 +1,12 @@
+name: toy-bad-agent
+company: Toy Inc
+repo: https://github.com/example/toy
+docs_start: docs.md
+docs_allowed:
+  - docs.md
+goal: >
+  Following the documentation, create a JSON log entry with the
+  message "my first log" and save it to /work/log.json.
+image: python:3.12-slim
+check: |
+  python3 -c "import json; d=json.load(open('/work/log.json')); assert d['message'] == 'my first log'"

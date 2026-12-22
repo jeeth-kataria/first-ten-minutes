@@ -1,0 +1,12 @@
+name: toy-bad-product
+company: Toy Inc
+repo: https://github.com/example/toy
+docs_start: docs.md
+docs_allowed:
+  - docs.md
+goal: >
+  Following the documentation, format the input file and save
+  the result to /work/output.txt.
+image: python:3.12-slim
+check: |
+  test -s /work/output.txt

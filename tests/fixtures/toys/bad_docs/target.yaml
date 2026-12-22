@@ -1,0 +1,12 @@
+name: toy-bad-docs
+company: Toy Inc
+repo: https://github.com/example/toy
+docs_start: docs.md
+docs_allowed:
+  - docs.md
+goal: >
+  Following the documentation, use the calculator to add 2 and 3
+  and save the result to /work/result.txt.
+image: python:3.12-slim
+check: |
+  test "$(cat /work/result.txt)" = "5"
